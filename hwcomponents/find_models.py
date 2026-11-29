@@ -15,7 +15,9 @@ import os
 import threading
 from pkgutil import iter_modules
 
-_ALL_ESTIMATORS = None
+# installed models, one list per _return_wrappers value: a single cache handed the first caller's kind
+# (classes or wrappers) to every later caller, so get_models() after get_model() got wrappers
+_ALL_ESTIMATORS = {}
 _MODULE_LOAD_LOCK = threading.Lock()
 
 
@@ -38,9 +40,8 @@ def installed_models(
         A list of ComponentModel or ComponentModelWrapper objects.
     """
     # List all Python packages installed that are prefixed with "hwcomponents_"
-    global _ALL_ESTIMATORS
-    if _ALL_ESTIMATORS is not None:
-        return _ALL_ESTIMATORS
+    if _return_wrappers in _ALL_ESTIMATORS:
+        return _ALL_ESTIMATORS[_return_wrappers]
 
     modules = {p.name for p in iter_modules() if p.name.startswith("hwcomponents_")}
     # pip install -e registers a finder in sys.path_hooks rather than a real package in
@@ -70,7 +71,7 @@ def installed_models(
             )
         )
 
-    _ALL_ESTIMATORS = models
+    _ALL_ESTIMATORS[_return_wrappers] = models
 
     return models
 

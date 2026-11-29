@@ -62,3 +62,5 @@ site/
 *.bak
 *.swp
 *~ 
+# written by setuptools-scm at build time (pyproject.toml: write_to)
+hwcomponents/_version.py
